@@ -1,0 +1,172 @@
+<controls:FrostyDockableWindow x:Class="MeshTextureDuplicationPlugin.Windows.DuplicateMeshTexturesConfigWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:local="clr-namespace:MeshTextureDuplicationPlugin.Windows"
+        xmlns:controls="clr-namespace:Frosty.Controls;assembly=FrostyControls"
+        xmlns:coreroot="clr-namespace:Frosty.Core;assembly=FrostyCore"
+        mc:Ignorable="d"
+        Title="Duplicate Mesh Textures" Height="400" Width="800"
+        ResizeMode="CanResize"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/FrostyControls;component/Themes/Generic.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Background="{StaticResource ListBackground}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="50"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0"
+                Margin="2"
+                Background="{StaticResource ListBackground}">
+            <ListView x:Name="TexturesList">
+                <ListView.View>
+                    <controls:FrostyAutoSizedGridView>
+                        <GridView.Columns>
+                            <GridViewColumn Header="Index">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal"
+                                                    Height="24">
+                                            <TextBlock Text="{Binding Path=Index}"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="Dupe?">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal"
+                                                    Height="24">
+                                            <CheckBox IsChecked="{Binding Path=Enabled}"
+                                                      IsEnabled="{Binding Path=Allowed}"
+                                                      VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="Material Id">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal"
+                                                    Height="24">
+                                            <TextBlock Text="{Binding Path=MaterialId}"
+                                                        VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="Parameter Name">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal"
+                                                    Height="24">
+                                            <TextBlock Text="{Binding Path=ParameterName}"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="Texture Name">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal"
+                                                    Height="24">
+                                            <TextBlock Text="{Binding Path=TextureName}"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="Suffix Guess">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal"
+                                                    Height="24">
+                                            <TextBlock Text="{Binding Path=SuffixGuess}"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="Target Path">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal"
+                                                    Height="24">
+                                            <controls:FrostyWatermarkTextBox Text="{Binding Path=TargetName}"
+                                                                             IsEnabled="{Binding Path=Allowed}"
+                                                                             Height="20"
+                                                                             MinWidth="200"
+                                                                             VerticalContentAlignment="Center"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                        </GridView.Columns>
+                    </controls:FrostyAutoSizedGridView>
+                </ListView.View>
+            </ListView>
+
+            <TextBlock HorizontalAlignment="Right"
+                       Margin="0,2.5,28,0"
+                       Text="{Binding Path=Items.Count, ElementName=TexturesList, StringFormat='{}{0:N0} texture(s)'}"
+                       Foreground="{StaticResource FontColor}"
+                       VerticalAlignment="Top" />
+        </Grid>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Height="50" VerticalAlignment="Bottom">
+            <Button x:Name="CancelButton"
+                    Margin="8,8,8,8"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Width="80"
+                    Height="35"
+                    Content="Cancel"
+                    Click="CancelButton_OnClick"/>
+            <Button x:Name="DupeButton"
+                    Margin="8,8,16,8"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Width="120"
+                    Height="35"
+                    Content="Duplicate Selected"
+                    Click="DupeButton_OnClick"/>
+        </StackPanel>
+        <StackPanel Grid.Row="1" Orientation="Horizontal"  Height="50" VerticalAlignment="Bottom">
+            <controls:FrostyWatermarkTextBox
+                                 IsEnabled="{Binding Path=Allowed}"
+                                 Height="24"
+                                 MinWidth="300"
+                                 Margin="16,16,8,8"
+                                 HorizontalAlignment="Left"
+                                 VerticalAlignment="Top"
+                                 KeyUp="PatternBox_KeyUp"
+                                 x:Name="PatternBox"/>
+            <TextBlock Margin="8,16,0,8"
+                       HorizontalAlignment="Left"
+                       VerticalAlignment="Top"
+                       Text=" + _SUFFIX = texture name"
+                       Foreground="{StaticResource FontColor}"
+                       Visibility="Collapsed"/>
+            <Button x:Name="SavePatternButton"
+                    Margin="8,8,16,8"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Width="150"
+                    Height="35"
+                    Content="Save Pattern to Config"
+                    Click="SaveButton_OnClick"
+                    Visibility="Visible"/>
+        </StackPanel>
+    </Grid>
+</controls:FrostyDockableWindow>
