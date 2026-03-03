@@ -4,10 +4,10 @@ A Frosty Editor plugin to simplify the process of duping textures and their asso
 
 ## Feature List
 
-- [ ] Disable the warning popup via config.
+- [x] Disable the warning popup via config.
 - [ ] Filter by Parameter Name
-- [ ] Select/Deselect All Textures button.
-- [ ] Lock target path button.
+- [x] Select/Deselect All Textures button.
+- [x] Lock target path button.
 - [ ] Cheat sheet of available expressions.
 
 ## Usage

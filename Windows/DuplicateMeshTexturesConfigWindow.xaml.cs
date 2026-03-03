@@ -6,8 +6,11 @@ using FrostySdk.IO;
 using FrostySdk.Managers;
 using System.Collections;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Windows;
+using System.Windows.Controls;
 
 
 namespace MeshTextureDuplicationPlugin.Windows
@@ -41,6 +44,8 @@ namespace MeshTextureDuplicationPlugin.Windows
             List<TextureParameterRepresentation> paramList = new List<TextureParameterRepresentation>();
             List<string> existingPaths = new List<string>();
             List<int> existingPathsIndexes = new List<int>();
+            // preserve the previous list so we can keep any locked target names
+            List<TextureParameterRepresentation> oldList = TexturesList.ItemsSource as List<TextureParameterRepresentation>;
 
             for (var i = 0; i < mats.Count; i++)
             {
@@ -74,19 +79,42 @@ namespace MeshTextureDuplicationPlugin.Windows
 
                     texParamRep.MaterialId = sectionName;
 
-                    //string id = ((dynamic)App.AssetManager.GetEbx(meshEntry.Name).RootObject).Id;
-                    string targetName = GetPathForParam(sectionName, texParam.ParameterName, texEntry.Filename, index, suffix);
-                    if (existingPaths.Contains(texEntry.Name))
+                    string computedTargetName = GetPathForParam(sectionName, texParam.ParameterName, texEntry.Filename, index, suffix);
+
+                    // try to find an existing representation from before regenerating
+                    TextureParameterRepresentation existing = null;
+                    if (oldList != null)
+                        existing = oldList.FirstOrDefault(p => p.Index == index);
+
+                    if (existing != null && existing.IsLocked)
                     {
-                        texParamRep.TargetName = $"(referenced by index {existingPathsIndexes[existingPaths.IndexOf(texEntry.Name)]})";
-                        texParamRep.Allowed = false;
-                        texParamRep.Enabled = false;
+                        // preserve locked target name and interaction flags
+                        texParamRep.TargetName = existing.TargetName;
+                        texParamRep.IsLocked = true;
+                        texParamRep.Allowed = existing.Allowed;
+                        texParamRep.Enabled = existing.Enabled;
+
+                        // still register this original path so duplicates are detected later
+                        if (!existingPaths.Contains(texEntry.Name))
+                        {
+                            existingPaths.Add(texEntry.Name);
+                            existingPathsIndexes.Add(index);
+                        }
                     }
                     else
                     {
-                        existingPaths.Add(texEntry.Name);
-                        existingPathsIndexes.Add(index);
-                        texParamRep.TargetName = targetName;
+                        if (existingPaths.Contains(texEntry.Name))
+                        {
+                            texParamRep.TargetName = $"(referenced by index {existingPathsIndexes[existingPaths.IndexOf(texEntry.Name)]})";
+                            texParamRep.Allowed = false;
+                            texParamRep.Enabled = false;
+                        }
+                        else
+                        {
+                            existingPaths.Add(texEntry.Name);
+                            existingPathsIndexes.Add(index);
+                            texParamRep.TargetName = computedTargetName;
+                        }
                     }
 
                     texParamRep.Index = index;
@@ -138,10 +166,70 @@ namespace MeshTextureDuplicationPlugin.Windows
                 DupeButton.IsEnabled = isValid;
             });
         }
+
+        private void SelectAllButton_OnClick(object sender, RoutedEventArgs e)
+        {
+            SetAllDupeCheckboxValuesTo(true);
+        }
+
+        private void DeselectAllButton_OnClick(object sender, RoutedEventArgs e)
+        {
+            SetAllDupeCheckboxValuesTo(false);
+        }
+
+        private void SetAllDupeCheckboxValuesTo(bool value)
+        {
+            List<TextureParameterRepresentation> paramList = TexturesList.ItemsSource as List<TextureParameterRepresentation>;
+            foreach (TextureParameterRepresentation param in paramList)
+            {
+                if (param.Allowed)
+                {
+                    param.Enabled = value;
+                }
+            }
+            TexturesList.ItemsSource = null;
+            TexturesList.ItemsSource = paramList;
+        }
+
+        private void SetAllLockCheckboxValuesTo(bool value)
+        {
+            List<TextureParameterRepresentation> paramList = TexturesList.ItemsSource as List<TextureParameterRepresentation>;
+            foreach (TextureParameterRepresentation param in paramList)
+            {
+                if (param.Allowed)
+                {
+                    param.IsLocked = value;
+                }
+            }
+            TexturesList.ItemsSource = null;
+            TexturesList.ItemsSource = paramList;
+        }
+
+        private void LockCheckBox_CheckedOrUnchecked(object sender, RoutedEventArgs e)
+        {
+            List<TextureParameterRepresentation> paramList = TexturesList.ItemsSource as List<TextureParameterRepresentation>;
+            CheckBox cb = sender as CheckBox;
+            //TextureParameterRepresentation param = cb.DataContext as TextureParameterRepresentation;
+            //App.Logger.Log(param.ToString());
+            TexturesList.ItemsSource = null;
+            TexturesList.ItemsSource = paramList;
+        }
+
+        private void LockAllButton_OnClick(object sender, RoutedEventArgs e)
+        {
+            SetAllLockCheckboxValuesTo(true);
+        }
+
+        private void UnlockAllButton_OnClick(object sender, RoutedEventArgs e)
+        {
+            SetAllLockCheckboxValuesTo(false);
+        }
     }
 
     public class TextureParameterRepresentation
     {
+        // If the texture should be duplicated or not
+        // IMPORTANT: This is NOT the value used to control if the checkbox is interactable.
         public bool Enabled { get; set; } = true;
         public string MaterialId { get; set; } = "materialname";
         public string ParameterName { get; set; } = "param";
@@ -150,8 +238,17 @@ namespace MeshTextureDuplicationPlugin.Windows
         // new path
         public string TargetName { get; set; } = "desiredpath";
         public int Index { get; set; } = -1;
+        // If the user is allowed to change the value of the checkbox
         public bool Allowed { get; set; } = true;
         public EbxAssetEntry OriginalTextureEntry { get; set; }
         public string SuffixGuess { get; set; }  = "";
+        public bool IsLocked { get; set; }  = false;
+        // Negative naming because bindings are annoying
+        public bool AllowEditingTargetPath { get { return Allowed && !IsLocked; } }
+
+        public override string ToString()
+        {
+            return "TextureParameterRepresentation[MaterialId: " + MaterialId + ", ParameterName: " + ParameterName + ", TextureName: " + TextureName + ", TargetName: " + TargetName + ", Allowed: " + Allowed + "]";
+        }
     }
 }

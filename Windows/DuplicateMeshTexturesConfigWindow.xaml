@@ -7,7 +7,7 @@
         xmlns:controls="clr-namespace:Frosty.Controls;assembly=FrostyControls"
         xmlns:coreroot="clr-namespace:Frosty.Core;assembly=FrostyCore"
         mc:Ignorable="d"
-        Title="Duplicate Mesh Textures" Height="400" Width="800"
+        Title="Duplicate Mesh Textures" Height="400" Width="880"
         ResizeMode="CanResize"
         WindowStartupLocation="CenterScreen">
     <Window.Resources>
@@ -21,6 +21,7 @@
     <Grid Background="{StaticResource ListBackground}">
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
+            <RowDefinition Height="50"/>
             <RowDefinition Height="50"/>
         </Grid.RowDefinitions>
 
@@ -104,7 +105,7 @@
                                         <StackPanel Orientation="Horizontal"
                                                     Height="24">
                                             <controls:FrostyWatermarkTextBox Text="{Binding Path=TargetName}"
-                                                                             IsEnabled="{Binding Path=Allowed}"
+                                                                             IsEnabled="{Binding Path=AllowEditingTargetPath}"
                                                                              Height="20"
                                                                              MinWidth="200"
                                                                              VerticalContentAlignment="Center"/>
@@ -112,19 +113,75 @@
                                     </DataTemplate>
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>
+                            <GridViewColumn Header="Lock path?">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal"
+                                                    Height="24">
+                                            <CheckBox IsChecked="{Binding Path=IsLocked}"
+                                                      IsEnabled="{Binding Path=Allowed}"
+                                                      Checked="LockCheckBox_CheckedOrUnchecked"
+                                                      Unchecked="LockCheckBox_CheckedOrUnchecked"
+                                                      VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
                         </GridView.Columns>
+                        
                     </controls:FrostyAutoSizedGridView>
                 </ListView.View>
             </ListView>
 
             <TextBlock HorizontalAlignment="Right"
-                       Margin="0,2.5,28,0"
+                       Margin="0,-24,28,0"
                        Text="{Binding Path=Items.Count, ElementName=TexturesList, StringFormat='{}{0:N0} texture(s)'}"
                        Foreground="{StaticResource FontColor}"
                        VerticalAlignment="Top" />
         </Grid>
 
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Left" Height="50" VerticalAlignment="Bottom">
+            <StackPanel Orientation="Vertical" Margin="40,0,0,0">
+                
+            <Button x:Name="SelectAllButton"
+                Margin="2,2,2,2"
+                Padding="0"
+                VerticalAlignment="Top"
+                Width="80"
+                Height="20"
+                Content="Select All"
+                Click="SelectAllButton_OnClick"/>
+            <Button x:Name="DeselectAllButton"
+                Margin="2,2,2,2"
+                VerticalAlignment="Top"
+                Width="80"
+                Height="20"
+                Content="Deselect All"
+                Click="DeselectAllButton_OnClick"/>
+            </StackPanel>
+        </StackPanel>
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Height="50" VerticalAlignment="Bottom">
+            <StackPanel Orientation="Vertical" Margin="0,0,10,0">
+
+                <Button x:Name="LockAllButton"
+                        Margin="2,2,2,2"
+                        Padding="0"
+                        VerticalAlignment="Top"
+                        Width="80"
+                        Height="20"
+                        Content="Lock All"
+                        Click="LockAllButton_OnClick"/>
+                <Button x:Name="UnlockAllButton"
+                        Margin="2,2,2,2"
+                        VerticalAlignment="Top"
+                        Width="80"
+                        Height="20"
+                        Content="Unlock All"
+                        Click="UnlockAllButton_OnClick"/>
+            </StackPanel>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Height="50" VerticalAlignment="Bottom">
             <Button x:Name="CancelButton"
                     Margin="8,8,8,8"
                     HorizontalAlignment="Right"
@@ -142,7 +199,7 @@
                     Content="Duplicate Selected"
                     Click="DupeButton_OnClick"/>
         </StackPanel>
-        <StackPanel Grid.Row="1" Orientation="Horizontal"  Height="50" VerticalAlignment="Bottom">
+        <StackPanel Grid.Row="2" Orientation="Horizontal"  Height="50" VerticalAlignment="Bottom">
             <controls:FrostyWatermarkTextBox
                                  IsEnabled="{Binding Path=Allowed}"
                                  Height="24"

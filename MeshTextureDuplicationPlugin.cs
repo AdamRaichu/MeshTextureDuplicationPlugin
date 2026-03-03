@@ -168,7 +168,10 @@ namespace MeshTextureDuplicationPlugin
                             }
                         };
                     });
-                    FrostyMessageBox.Show("Please finish duplicating the textures (or hit cancel) before moving on to other tasks.\n\nYou can disable this popup in settings. (Or rather, you will be able to when I get to it.)", "Duplication Plugin");
+                    if (opts.ShowWarningPopup)
+                    {
+                        FrostyMessageBox.Show("Please finish duplicating the textures (or hit cancel) before moving on to other tasks.\n\nYou can disable this popup in settings.", "Duplication Plugin");
+                    }
                 }
 
                 // Duplicate the sbd
@@ -214,4 +217,9 @@ namespace MeshTextureDuplicationPlugin
         }
     }
 
+    public class CheatSheetMenuExtension : MenuExtension
+    {
+        public override string MenuItemName => "Texture Placeholder Cheat Sheet";
+        public override string TopLevelMenuName => "Help";
+    }
 }

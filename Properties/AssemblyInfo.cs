@@ -22,5 +22,5 @@ using MeshTextureDuplicationPlugin;
 
 [assembly: PluginDisplayName("Mesh Texture Duplication Plugin")]
 [assembly: PluginAuthor("AdamRaichu")]
-[assembly: PluginVersion("1.0.0")]
+[assembly: PluginVersion("1.0.0-beta1")]
 [assembly: RegisterOptionsExtension(typeof(MeshDuplicationOptions))]

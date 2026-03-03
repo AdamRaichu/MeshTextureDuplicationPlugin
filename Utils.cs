@@ -10,7 +10,7 @@ using System.Windows.Threading;
 
 namespace MeshTextureDuplicationPlugin
 {
-    [DisplayName("Duplication Options")]
+    [DisplayName("Mesh Duplication Options")]
     public class MeshDuplicationOptions : OptionsExtension
     {
         [Category("Meshes")]
@@ -26,17 +26,25 @@ namespace MeshTextureDuplicationPlugin
         [Description("This string decides how the duped textures are named. Use `/` for subfolders. The strings `{TextureName}`, `{ParamName}`, `{Index}`, and `{Suffix}`, if present, will be replaced with the original name of the texture, the `Name` of the texture parameter referencing the texture, the index in the popup, and the guessed suffix of the texture name, respectfully. \n\nI *highly* recommend including `{Index}` to prevent naming conflicts. You must use at least one placeholder. \n\nThis value can also be edited on the fly in the popup.")]
         public string DefaultNamingPattern { get; set; } = "Texture/T_{MatId}{Suffix}__{Index}";
 
+        [Category("Meshes")]
+        [DisplayName("Show Warning Popup")]
+        [EbxFieldMeta(EbxFieldType.Boolean)]
+        [DependsOn("DupeMeshTextures")]
+        [Description("If true, show a popup warning users to finish duplicating textures before doing other work.")]
+        public bool ShowWarningPopup { get; set; } = true;
+
         public override void Load()
         {
             DupeMeshTextures = Config.Get<bool>("DuplicationPlugin_DupeMeshTextures", true);
             DefaultNamingPattern = Config.Get<string>("DuplicationPlugin_DefaultNamingPattern", "Texture/T_{MatId}{Suffix}__{Index}");
+            ShowWarningPopup = Config.Get<bool>("DuplicationPlugin_ShowWarningPopup", true);
         }
 
         public override void Save()
         {
             Config.Add("DuplicationPlugin_DupeMeshTextures", DupeMeshTextures);
             Config.Add("DuplicationPlugin_DefaultNamingPattern", DefaultNamingPattern);
-            //Config.Add("DuplicationPlugin_UseTexturesFolder", UseTexturesFolder);
+            Config.Add("DuplicationPlugin_ShowWarningPopup", ShowWarningPopup);
             Config.Save();
         }
 
